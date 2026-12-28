@@ -1,0 +1,569 @@
+/* Engagement invitation: two full-screen pages, in the "Pearl" colours and "Royal" lettering of the wedding sites. */
+
+:root {
+  --navy: #2f3b3a;
+  --navy-soft: #5c6564;
+  --ivory: #fcfcfa;
+  --paper: #fdfdfc;
+  --mist: #e5ebe6;
+  --mist-soft: #f2f4f1;
+  --mist-deep: #939c99;
+  --gold: #a3a07f;
+  --gold-deep: #62604c;
+  --gold-line: rgba(163, 160, 127, 0.55);
+  --rose-outer: #f5f7f5;
+  --rose-line: #a4aca9;
+  --leaf-fill: #e3e2d8;
+
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --script: 'Pinyon Script', 'Snell Roundhand', cursive;
+  --sans: 'Montserrat', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --arabic: 'Amiri', 'Traditional Arabic', 'Geeza Pro', serif;
+  --frame:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20300%20400%22%20preserveAspectRatio%3D%22none%22%3E%3Cpath%20d%3D%22M0%20150A150%20150%200%200%201%20300%20150V250A150%20150%200%200%201%200%20250Z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ivory);
+  color: var(--navy);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+p,
+h1,
+h2 {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* The page itself takes focus only when opened from the cover. */
+main:focus {
+  outline: none;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: max(22px, env(safe-area-inset-top)) 20px max(26px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+/* ---- Shared drawings ---- */
+
+.sprite {
+  position: absolute;
+}
+
+.rose__outer path {
+  fill: var(--rose-outer);
+  stroke: var(--rose-line);
+  stroke-width: 1.4;
+}
+
+.rose__mid path {
+  fill: #fff;
+  stroke: var(--rose-line);
+  stroke-width: 1.8;
+}
+
+.rose__heart {
+  fill: none;
+  stroke: var(--rose-line);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.leaf {
+  fill: var(--leaf-fill);
+  stroke: var(--gold);
+}
+
+.leaf__vein,
+.stem {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.bud {
+  fill: var(--rose-outer);
+  stroke: var(--gold);
+}
+
+.ornament path,
+.ornament rect {
+  fill: none;
+  stroke: var(--gold);
+}
+
+.ornament circle {
+  fill: var(--gold);
+}
+
+.divider {
+  display: block;
+  width: 160px;
+  height: 16px;
+  margin: 18px auto;
+}
+
+.icon {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sky-top {
+  stop-color: var(--mist);
+}
+
+.sky-mid {
+  stop-color: #f6f8f6;
+}
+
+.sky-low {
+  stop-color: var(--ivory);
+}
+
+.glow {
+  stop-color: #fff;
+}
+
+.moon {
+  fill: var(--gold);
+}
+
+.stars circle {
+  fill: var(--gold);
+  opacity: 0.8;
+}
+
+.domes {
+  fill: var(--mist-deep);
+  opacity: 0.22;
+}
+
+.cloud {
+  animation: drift 16s ease-in-out infinite alternate;
+}
+
+.cloud--b {
+  animation-duration: 21s;
+  animation-direction: alternate-reverse;
+}
+
+.cloud--c {
+  animation-duration: 26s;
+}
+
+.cloud ellipse {
+  fill: #fff;
+  opacity: 0.82;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(16px);
+  }
+}
+
+/* ---- Falling petals ---- */
+
+.petals {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.petal {
+  position: absolute;
+  top: -40px;
+  left: var(--x);
+  animation: fall var(--fall) linear var(--delay) infinite;
+}
+
+.petal i {
+  display: block;
+  width: var(--size);
+  height: calc(var(--size) * 0.72);
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff 10%, var(--mist));
+  box-shadow: inset 0 0 0 1px rgba(147, 156, 153, 0.25);
+  opacity: 0.8;
+  animation: sway var(--sway) ease-in-out infinite alternate;
+}
+
+@keyframes fall {
+  to {
+    transform: translate3d(var(--drift), 112vh, 0);
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(-14px) rotate(-25deg);
+  }
+
+  to {
+    transform: translateX(14px) rotate(40deg);
+  }
+}
+
+/* ---- Buttons ---- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-height: 48px;
+  padding: 0.85em 1.9em;
+  border: 1px solid var(--navy);
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn--navy {
+  background: var(--navy);
+  color: var(--ivory);
+}
+
+.btn--navy:hover {
+  background: var(--navy-soft);
+}
+
+.btn--outline {
+  color: var(--navy);
+}
+
+.btn--outline:hover {
+  background: var(--navy);
+  color: var(--ivory);
+}
+
+/* ---- Page 1: cover ---- */
+
+.cover__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(6px, 1.5svh, 14px);
+  width: 100%;
+  animation: rise 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.bismillah {
+  font-family: var(--arabic);
+  font-size: clamp(1.45rem, 6vw, 2.1rem);
+  line-height: 1.7;
+}
+
+.eyebrow {
+  padding-left: 0.3em;
+  font-family: var(--sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.frame {
+  position: relative;
+  width: min(64vw, 290px, 30vh);
+  width: min(64vw, 290px, 30svh);
+  aspect-ratio: 3 / 4;
+  margin: 10px 0;
+}
+
+.frame__art {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--frame) center / 100% 100% no-repeat;
+  mask: var(--frame) center / 100% 100% no-repeat;
+}
+
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.frame__line {
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: calc(100% + 18px);
+  height: calc(100% + 18px);
+  overflow: visible;
+}
+
+.frame__line path {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+
+.names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 6.8vw, 3rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.names span {
+  padding-left: 0.1em;
+}
+
+.names .names__joiner {
+  padding: 0;
+  font-family: var(--script);
+  font-size: 1.5em;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--gold-deep);
+}
+
+.cover__date {
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--navy-soft);
+}
+
+.btn--open {
+  margin-top: 4px;
+}
+
+/* ---- Page 2: details ---- */
+
+.title {
+  margin-bottom: 0.25em;
+  font-family: var(--script);
+  font-size: clamp(2.5rem, 10vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  padding: 64px 22px 58px;
+  border: 1px solid var(--gold-line);
+  border-radius: 24px;
+  background: var(--paper);
+}
+
+.corner {
+  position: absolute;
+  width: 130px;
+  height: 77px;
+  pointer-events: none;
+}
+
+.corner--top {
+  top: -16px;
+  left: -10px;
+  transform: scaleY(-1);
+}
+
+.corner--bottom {
+  right: -10px;
+  bottom: -16px;
+  transform: scaleX(-1);
+}
+
+.card__message {
+  max-width: 30ch;
+  margin: 0 auto 12px;
+  font-style: italic;
+  color: var(--navy-soft);
+}
+
+.card__names {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 5.2vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.card__names span {
+  font-family: var(--script);
+  font-size: 1.5em;
+  line-height: 0;
+  font-weight: 400;
+  color: var(--gold-deep);
+}
+
+.card__day {
+  font-family: var(--sans);
+  font-size: 0.72rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+}
+
+.card__date {
+  margin: 2px 0;
+  font-size: 1.85rem;
+  line-height: 1.25;
+}
+
+.card__time {
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.card__venue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 18px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.card__venue .icon {
+  color: var(--gold-deep);
+}
+
+.card__address {
+  color: var(--navy-soft);
+}
+
+.card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 290px;
+  margin: 22px auto 0;
+}
+
+.card__actions .btn {
+  width: 100%;
+}
+
+.calendar {
+  position: relative;
+  z-index: 3;
+}
+
+.calendar summary {
+  list-style: none;
+}
+
+.calendar summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Opens upwards: the button sits at the very bottom of the page. */
+.calendar__menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border: 1px solid var(--gold-line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 40px -16px rgba(47, 59, 58, 0.5);
+}
+
+.calendar__menu a {
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.calendar__menu a:hover,
+.calendar__menu a:focus-visible {
+  background: var(--mist-soft);
+}
+
+@media (min-width: 720px) {
+  .card {
+    padding: 68px 48px 60px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .petals {
+    display: none;
+  }
+
+  .cover__inner,
+  .cloud {
+    animation: none;
+  }
+}
