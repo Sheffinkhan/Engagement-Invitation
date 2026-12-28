@@ -1,6 +1,6 @@
 # Engagement-Invitation
 
-Engagement invitation for Alshid Mohammed & Shadiya Mansoor, 3 January 2027. Two pages: a cover and the event details.
+Engagement invitation for Alshid Mohammed & Amna Subair, 3 January 2027. Two pages: a cover and the event details.
 
 Plain HTML and CSS, with no build step and no scripts. Open `index.html` in a browser to see it.
 
